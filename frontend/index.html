@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>马尔可夫共生体 · Markov-Symbiont</title>
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="physics.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="mode-pixel">
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot" id="status-dot"></span>
+        <span class="brand-title">马尔可夫共生体</span>
+        <span class="badge" id="state-badge">弹性稳态</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-sleep" class="btn btn-ghost" title="触发 12 秒 REM 睡眠与图腾回放">
+          💤 诱导睡眠
+        </button>
+        <button id="btn-toggle-view" class="btn btn-primary" title="切换双视图 (Tab)">
+          <span id="view-label">🔬 科研观测台</span>
+          <kbd>Tab</kbd>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="sim-canvas"></canvas>
+        <div class="canvas-hint" id="canvas-hint">
+          点击猛戳触发死晶体 · 匀速画圈锁相捕获光标 · 按 <kbd>Tab</kbd> 切换视图
+        </div>
+        <div class="sleep-banner hidden" id="sleep-banner">
+          <span>🌙 REM 睡眠与负载驻波回放</span>
+          <span id="sleep-countdown">12.0s</span>
+        </div>
+      </div>
+
+      <aside class="hud-panel" id="hud-panel">
+        <section class="hud-card">
+          <div class="card-header">
+            <h3>自由能 / 惊奇度</h3>
+            <span class="metric-value" id="surprise-val">0.08</span>
+          </div>
+          <canvas id="sparkline-canvas" width="260" height="64"></canvas>
+          <div class="legend-grid">
+            <span><i class="dot dot-internal"></i>内部核心 (k=8)</span>
+            <span><i class="dot dot-sensory"></i>感知层</span>
+            <span><i class="dot dot-active"></i>行动层</span>
+            <span><i class="dot dot-external"></i>外部星尘</span>
+          </div>
+        </section>
+
+        <section class="hud-card">
+          <div class="card-header">
+            <h3>边界相变与代谢</h3>
+            <span class="metric-value" id="fatigue-val">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="fatigue-bar" style="width: 0%"></div>
+          </div>
+          <div class="sub-metrics">
+            <span id="closed-label">闭合外膜: <strong>42/128 (33%)</strong></span>
+            <span id="lock-label">锁相度: 0%</span>
+          </div>
+          <div class="sub-metrics" style="margin-top: 4px;">
+            <span id="hw-label">系统脉搏: 等待连接</span>
+          </div>
+        </section>
+
+        <section class="hud-card">
+          <div class="card-header">
+            <h3>物理参数调控</h3>
+            <button id="btn-reset" class="btn-mini">重置</button>
+          </div>
+          <label class="slider-row">
+            <span>热噪声强度 (σ) <strong id="noise-val">1.00</strong></span>
+            <input type="range" id="slider-noise" min="0.1" max="2.5" step="0.05" value="1.0" />
+          </label>
+          <label class="slider-row">
+            <span>外力扰动强度 <strong id="perturb-val">1.00</strong></span>
+            <input type="range" id="slider-perturb" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </label>
+        </section>
+
+        <section class="hud-card fossil-card">
+          <div class="card-header">
+            <h3>神经化石标本馆</h3>
+            <span class="metric-value" id="fossil-count">0 枚</span>
+          </div>
+          <div class="fossil-grid" id="fossil-grid">
+            <p class="fossil-empty">完成一次 REM 睡眠即可凝结当日克拉尼晶体</p>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 轻量右键菜单 -->
+    <div class="ctx-menu hidden" id="ctx-menu">
+      <button class="ctx-item" id="ctx-toggle-view">🔬 切换科研观测台 (Tab)</button>
+      <button class="ctx-item" id="ctx-auto-follow">🪟 自动跟随窗口 <span id="ctx-follow-mark"></span></button>
+      <button class="ctx-item" id="ctx-recall">📍 召回屏幕中央 (R)</button>
+      <button class="ctx-item" id="ctx-induce-sleep">💤 诱导睡眠 (凝结化石)</button>
+    </div>
+  </div>
+</body>
+</html>
