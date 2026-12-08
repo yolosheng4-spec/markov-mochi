@@ -1,26 +1,12 @@
 /**
- * Markov-Symbiont — 主应用控制器 (v3)
- * 支持：右键菜单（双视图/自动跟随窗口/诱导睡眠）、文件拖拽香农信息熵投喂、
- *       全局鼠标锁相与游走、心流 0.1Hz 安抚、以及克拉尼神经化石标本馆。
+ * Markov-Mochi v4.1 — 主应用控制器
+ * 支持：静止双屏玻璃鱼缸、2D 水流场、系统内录三频段音浪联动、
+ *       右键菜单（移至另一块屏幕、玻璃缸/纯透明切换、双视图、召回）及模拟实验按钮。
  */
 (function (global) {
   'use strict';
 
-  const { PrimordialSoupEngine, DualViewRenderer, generateChladniFossil } = global.MarkovSymbiont;
-
-  function computeShannonEntropy(uint8Bytes) {
-    const len = uint8Bytes.length;
-    if (len === 0) return 0;
-    const counts = new Uint32Array(256);
-    for (let i = 0; i < len; i++) counts[uint8Bytes[i]]++;
-    let entropy = 0;
-    for (let b = 0; b < 256; b++) {
-      if (counts[b] === 0) continue;
-      const p = counts[b] / len;
-      entropy -= p * Math.log2(p);
-    }
-    return entropy;
-  }
+  const { PrimordialSoupEngine, DualViewRenderer } = global.MarkovSymbiont;
 
   document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
@@ -32,6 +18,7 @@
     }
 
     const simCanvas = document.getElementById('sim-canvas');
+    const tankDragBar = document.getElementById('tank-drag-bar');
     const sparkCanvas = document.getElementById('sparkline-canvas');
     const sparkCtx = sparkCanvas.getContext('2d');
 
@@ -46,103 +33,47 @@
     const sleepCountdown = document.getElementById('sleep-countdown');
 
     const surpriseVal = document.getElementById('surprise-val');
-    const fatigueVal = document.getElementById('fatigue-val');
+    const colonyVal = document.getElementById('colony-val');
     const fatigueBar = document.getElementById('fatigue-bar');
-    const closedLabel = document.getElementById('closed-label');
-    const lockLabel = document.getElementById('lock-label');
-    const hwLabel = document.getElementById('hw-label');
+    const netLabel = document.getElementById('net-label');
+    const diskLabel = document.getElementById('disk-label');
+    const cpuLabel = document.getElementById('cpu-label');
+    const audioLabel = document.getElementById('audio-label');
+
+    const simNetBtn = document.getElementById('sim-net');
+    const simDiskBtn = document.getElementById('sim-disk');
+    const simCpuBtn = document.getElementById('sim-cpu');
+    const simAudioBtn = document.getElementById('sim-audio');
 
     const sliderNoise = document.getElementById('slider-noise');
     const noiseVal = document.getElementById('noise-val');
-    const sliderPerturb = document.getElementById('slider-perturb');
-    const perturbVal = document.getElementById('perturb-val');
-
-    const fossilGrid = document.getElementById('fossil-grid');
-    const fossilCount = document.getElementById('fossil-count');
 
     const ctxMenu = document.getElementById('ctx-menu');
     const ctxToggleView = document.getElementById('ctx-toggle-view');
-    const ctxAutoFollow = document.getElementById('ctx-auto-follow');
-    const ctxFollowMark = document.getElementById('ctx-follow-mark');
+    const ctxToggleGlass = document.getElementById('ctx-toggle-glass');
+    const ctxGlassMark = document.getElementById('ctx-glass-mark');
+    const ctxNextScreen = document.getElementById('ctx-next-screen');
     const ctxRecall = document.getElementById('ctx-recall');
     const ctxInduceSleep = document.getElementById('ctx-induce-sleep');
 
     const engine = new PrimordialSoupEngine();
     const renderer = new DualViewRenderer(simCanvas, engine, { isDesktopFloating });
 
-    let autoFollowWindow = false;
-    let fossils = [];
-
-    function renderFossils() {
-      fossilCount.textContent = `${fossils.length} 枚`;
-      if (fossils.length === 0) {
-        fossilGrid.innerHTML = '<p class="fossil-empty">完成一次 REM 睡眠即可凝结当日克拉尼晶体</p>';
-        return;
-      }
-      fossilGrid.innerHTML = '';
-      for (const f of fossils) {
-        const item = document.createElement('div');
-        item.className = 'fossil-item';
-        item.title = `${f.timestamp} · 模态 (${f.n},${f.m}) · 熵 ${f.entropy_avg} · CPU ${f.cpu_avg}%`;
-        item.innerHTML = `<img src="${f.data_url}" alt="fossil" /><span>${f.timestamp}</span>`;
-        fossilGrid.appendChild(item);
-      }
-    }
-
-    async function loadFossils() {
-      if (window.location.protocol.startsWith('http')) {
-        try {
-          const resp = await fetch('/api/fossils');
-          if (resp.ok) {
-            const data = await resp.json();
-            fossils = data.fossils || [];
-            renderFossils();
-            return;
-          }
-        } catch (_) {}
-      }
-      try {
-        fossils = JSON.parse(localStorage.getItem('markov_fossils') || '[]');
-      } catch (_) {
-        fossils = [];
-      }
-      renderFossils();
-    }
-
-    async function saveFossil(fossil) {
-      fossils.unshift(fossil);
-      fossils = fossils.slice(0, 36);
-      renderFossils();
-
-      if (window.location.protocol.startsWith('http')) {
-        try {
-          await fetch('/api/fossils', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(fossil)
-          });
-          return;
-        } catch (_) {}
-      }
-      try {
-        localStorage.setItem('markov_fossils', JSON.stringify(fossils));
-      } catch (_) {}
-    }
-
-    function notifyDesktopViewChange(isObservatory) {
-      if (!isDesktopFloating) return;
-      if (window.pywebview && window.pywebview.api && window.pywebview.api.set_observatory_mode) {
-        window.pywebview.api.set_observatory_mode(isObservatory);
-      }
-    }
+    let glassTankMode = true;
+    let simStormTimer = 0;
+    let simAudioTimer = 0;
 
     function syncViewUI() {
       const isPixel = renderer.mode === 'pixel';
       document.body.classList.toggle('mode-pixel', isPixel);
       document.body.classList.toggle('mode-observatory', !isPixel);
-      viewLabel.textContent = isPixel ? '🔬 科研观测台' : '👾 像素灵模式';
-      ctxToggleView.textContent = isPixel ? '🔬 切换科研观测台 (Tab)' : '👾 切回像素灵模式 (Tab)';
-      notifyDesktopViewChange(!isPixel);
+      document.body.classList.toggle('pure-transparent', !glassTankMode);
+      viewLabel.textContent = isPixel ? '🔬 科研观测台' : '🐟 像素鱼缸';
+      ctxToggleView.textContent = isPixel ? '🔬 切换科研观测台 (Tab)' : '🐟 切回像素鱼缸 (Tab)';
+
+      if (isDesktopFloating && window.pywebview && window.pywebview.api && window.pywebview.api.set_observatory_mode) {
+        window.pywebview.api.set_observatory_mode(!isPixel);
+      }
       requestAnimationFrame(() => renderer.resize());
     }
 
@@ -165,23 +96,22 @@
       }
     });
 
-    // 右键菜单逻辑
-    simCanvas.addEventListener('contextmenu', (e) => {
+    // 右键菜单
+    window.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      ctxAutoFollow.style.display = isDesktopFloating ? 'flex' : 'none';
+      ctxToggleGlass.style.display = isDesktopFloating ? 'flex' : 'none';
+      ctxNextScreen.style.display = isDesktopFloating ? 'flex' : 'none';
       ctxRecall.style.display = isDesktopFloating ? 'flex' : 'none';
-      ctxFollowMark.textContent = autoFollowWindow ? '✓' : '';
-      const mx = Math.min(e.clientX, window.innerWidth - 200);
-      const my = Math.min(e.clientY, window.innerHeight - 140);
+      ctxGlassMark.textContent = glassTankMode ? '✓' : '';
+      const mx = Math.min(e.clientX, window.innerWidth - 205);
+      const my = Math.min(e.clientY, window.innerHeight - 175);
       ctxMenu.style.left = `${Math.max(8, mx)}px`;
       ctxMenu.style.top = `${Math.max(8, my)}px`;
       ctxMenu.classList.remove('hidden');
     });
 
     window.addEventListener('pointerdown', (e) => {
-      if (!ctxMenu.contains(e.target)) {
-        ctxMenu.classList.add('hidden');
-      }
+      if (!ctxMenu.contains(e.target)) ctxMenu.classList.add('hidden');
     });
 
     ctxToggleView.addEventListener('click', () => {
@@ -189,12 +119,17 @@
       toggleView();
     });
 
-    ctxAutoFollow.addEventListener('click', () => {
-      autoFollowWindow = !autoFollowWindow;
-      ctxFollowMark.textContent = autoFollowWindow ? '✓' : '';
+    ctxToggleGlass.addEventListener('click', () => {
+      glassTankMode = !glassTankMode;
+      renderer.setGlassTankMode(glassTankMode);
       ctxMenu.classList.add('hidden');
-      if (window.pywebview && window.pywebview.api && window.pywebview.api.set_auto_follow) {
-        window.pywebview.api.set_auto_follow(autoFollowWindow);
+      syncViewUI();
+    });
+
+    ctxNextScreen.addEventListener('click', () => {
+      ctxMenu.classList.add('hidden');
+      if (window.pywebview && window.pywebview.api && window.pywebview.api.move_to_next_screen) {
+        window.pywebview.api.move_to_next_screen();
       }
     });
 
@@ -211,10 +146,7 @@
     });
 
     btnSleep.addEventListener('click', () => engine.induceSleep());
-    btnReset.addEventListener('click', () => {
-      engine.init();
-      engine.fatigue = 0;
-    });
+    btnReset.addEventListener('click', () => engine.init());
 
     sliderNoise.addEventListener('input', (e) => {
       const v = parseFloat(e.target.value);
@@ -222,113 +154,83 @@
       noiseVal.textContent = v.toFixed(2);
     });
 
-    sliderPerturb.addEventListener('input', (e) => {
-      const v = parseFloat(e.target.value);
-      engine.perturbationStrength = v;
-      perturbVal.textContent = v.toFixed(2);
+    // 科研观测台模拟按钮
+    simNetBtn.addEventListener('click', () => {
+      engine.spawnFood('plankton', 4);
+      netLabel.textContent = '网卡: 模拟流量';
     });
 
-    // 文件拖拽投喂：计算香农信息熵并喂给小灵体
-    simCanvas.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      renderer.setDragOver(true);
+    simDiskBtn.addEventListener('click', () => {
+      engine.spawnFood('crumb', 4);
+      diskLabel.textContent = '硬盘: 模拟保存';
     });
 
-    simCanvas.addEventListener('dragleave', () => {
-      renderer.setDragOver(false);
+    simCpuBtn.addEventListener('click', () => {
+      simStormTimer = 6.0;
+      engine.cpuStorm = true;
+      engine.cpuLoad = 0.85;
+      engine.spawnFood('heat_bubble', 5);
+      cpuLabel.textContent = 'CPU: 85% (模拟)';
     });
 
-    simCanvas.addEventListener('drop', async (e) => {
-      e.preventDefault();
-      renderer.setDragOver(false);
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if (!files || files.length === 0) return;
-
-      const file = files[0];
-      const slice = file.slice(0, 262144); // 读取前 256KB 计算信息熵，不修改原文件
-      const buf = await slice.arrayBuffer();
-      const bytes = new Uint8Array(buf);
-      const H = computeShannonEntropy(bytes);
-      engine.ingestFileEntropy(H, file.size);
+    simAudioBtn.addEventListener('click', () => {
+      simAudioTimer = 5.0;
     });
 
-    // 鼠标交互：普通模式点击/拖拽扰动；桌面悬浮像素模式按住拖动窗口，短点戳击
-    let isPointerDown = false;
-    let dragStartScreenX = 0;
-    let dragStartScreenY = 0;
-    let didWindowDrag = false;
+    // 顶部拖条移动玻璃缸位置（无边界限制，可自由拖往双屏）
+    let isBarDragging = false;
+    let lastBarX = 0;
+    let lastBarY = 0;
 
-    simCanvas.addEventListener('pointerdown', (e) => {
+    tankDragBar.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      isPointerDown = true;
-      didWindowDrag = false;
-      dragStartScreenX = e.screenX;
-      dragStartScreenY = e.screenY;
-
-      if (isDesktopFloating && window.pywebview && window.pywebview.api && window.pywebview.api.set_dragging) {
-        window.pywebview.api.set_dragging(true);
-      }
-
-      const w = renderer.screenToWorld(e.clientX, e.clientY);
-      renderer.setPointerWorld(w.x, w.y);
-
-      if (!(isDesktopFloating && renderer.mode === 'pixel')) {
-        engine.applyPerturbation(w.x, w.y, 1.2);
-      }
+      isBarDragging = true;
+      lastBarX = e.screenX;
+      lastBarY = e.screenY;
     });
 
     window.addEventListener('pointermove', (e) => {
-      const w = renderer.screenToWorld(e.clientX, e.clientY);
-      renderer.setPointerWorld(w.x, w.y);
-      engine.trackPointerRhythm(w.x, w.y);
-
-      if (!isPointerDown) return;
-
-      if (isDesktopFloating && renderer.mode === 'pixel') {
-        const dx = e.screenX - dragStartScreenX;
-        const dy = e.screenY - dragStartScreenY;
-        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
-          didWindowDrag = true;
-        }
-      } else {
-        engine.applyPerturbation(w.x, w.y, 0.45);
+      if (!isBarDragging) return;
+      const dx = e.screenX - lastBarX;
+      const dy = e.screenY - lastBarY;
+      lastBarX = e.screenX;
+      lastBarY = e.screenY;
+      if ((Math.abs(dx) > 0 || Math.abs(dy) > 0) && window.pywebview && window.pywebview.api && window.pywebview.api.move_by) {
+        window.pywebview.api.move_by(dx, dy);
       }
     });
 
-    window.addEventListener('pointerup', (e) => {
-      if (isPointerDown && isDesktopFloating && window.pywebview && window.pywebview.api && window.pywebview.api.set_dragging) {
-        window.pywebview.api.set_dragging(false);
-      }
-      if (isPointerDown && isDesktopFloating && renderer.mode === 'pixel' && !didWindowDrag) {
-        const w = renderer.screenToWorld(e.clientX, e.clientY);
-        engine.applyPerturbation(w.x, w.y, 1.2);
-      }
-      isPointerDown = false;
+    window.addEventListener('pointerup', () => {
+      isBarDragging = false;
+    });
+
+    // 鱼缸内左键轻点 -> 敲玻璃互动
+    simCanvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const w = renderer.screenToWorld(e.clientX, e.clientY);
+      renderer.setPointerWorld(w.x, w.y);
+      engine.tapGlass(w.x, w.y);
     });
 
     window.addEventListener('resize', () => renderer.resize());
 
     function updateStatusBadge() {
-      statusDot.classList.remove('sleeping', 'surprised', 'crystal');
-      stateBadge.classList.remove('sleeping', 'crystal');
+      statusDot.classList.remove('sleeping', 'storm');
+      stateBadge.classList.remove('sleeping', 'storm');
+
+      const count = engine.organisms.length;
+      colonyVal.textContent = `${count} 只`;
 
       if (engine.isSleeping) {
-        stateBadge.textContent = 'REM 睡眠中';
+        stateBadge.textContent = '夜间深海休眠中';
         stateBadge.classList.add('sleeping');
         statusDot.classList.add('sleeping');
-      } else if (engine.phase === 'crystal') {
-        stateBadge.textContent = '死晶体闭锁';
-        stateBadge.classList.add('crystal');
-        statusDot.classList.add('crystal');
-      } else if (engine.phase === 'dissolve') {
-        stateBadge.textContent = '边界溶解 · 探测中';
-      } else if (engine.isCursorCaptured) {
-        stateBadge.textContent = '节律锁相 · 已捕获';
-      } else if (engine.isFlowAnxious) {
-        stateBadge.textContent = '心流锚点 · 0.1Hz安抚';
+      } else if (engine.isMergedStorm) {
+        stateBadge.textContent = '巨灵合体 · 吞噬热潮';
+        stateBadge.classList.add('storm');
+        statusDot.classList.add('storm');
       } else {
-        stateBadge.textContent = '弹性稳态';
-        statusDot.classList.toggle('surprised', engine.surprise > 0.38);
+        stateBadge.textContent = `群落巡游 · ${count} 只`;
       }
     }
 
@@ -340,11 +242,8 @@
     engine.onSleepEnd = () => {
       sleepBanner.classList.add('hidden');
       updateStatusBadge();
-      const fossil = generateChladniFossil(engine);
-      saveFossil(fossil);
     };
 
-    // 桌面端硬件脉搏、全局鼠标、应用切换频率与窗口挤压 WebSocket
     if (window.location.protocol.startsWith('http')) {
       try {
         const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -352,19 +251,21 @@
         ws.onmessage = (evt) => {
           try {
             const msg = JSON.parse(evt.data);
-            if (typeof msg.cpu === 'number') {
-              engine.applyHardwarePulse(msg.cpu, msg.net || 0);
-              hwLabel.textContent = `系统脉搏: CPU ${msg.cpu.toFixed(0)}% · 切窗 ${msg.app_switches_30s || 0}/30s`;
+            if (simStormTimer > 0) msg.cpu_storm = true;
+            if (simAudioTimer > 0) {
+              delete msg.audio_low;
+              delete msg.audio_mid;
+              delete msg.audio_high;
             }
-            if (typeof msg.app_switches_30s === 'number') {
-              engine.setFlowState(msg.app_switches_30s);
-            }
-            if (typeof msg.squeeze_x === 'number') {
-              engine.setExternalSqueeze(msg.squeeze_x, msg.squeeze_y);
-            }
-            if (msg.mouse_rel && isDesktopFloating) {
-              renderer.setPointerWorld(msg.mouse_rel.x, msg.mouse_rel.y);
-              engine.trackPointerRhythm(msg.mouse_rel.x, msg.mouse_rel.y);
+            engine.ingestTelemetry(msg);
+            if (msg.theme) renderer.setTheme(msg.theme);
+            if (typeof msg.net_kb === 'number') netLabel.textContent = `网卡: ${msg.net_kb.toFixed(0)} KB/s`;
+            if (typeof msg.disk_write_kb === 'number') diskLabel.textContent = `硬盘: ${msg.disk_write_kb.toFixed(0)} KB/s`;
+            if (typeof msg.cpu === 'number' && simStormTimer <= 0) cpuLabel.textContent = `CPU: ${msg.cpu.toFixed(0)}%`;
+            if (typeof msg.audio_low === 'number' && simAudioTimer <= 0) {
+              const pct = Math.round(Math.max(msg.audio_low, msg.audio_mid || 0, msg.audio_high || 0) * 100);
+              const src = msg.audio_source === 'system' ? '内录' : msg.audio_source === 'mic' ? '麦' : '静音';
+              audioLabel.textContent = `音浪(${src}): ${pct}%`;
             }
           } catch (_) {}
         };
@@ -385,33 +286,43 @@
         if (i === 0) sparkCtx.moveTo(x, y);
         else sparkCtx.lineTo(x, y);
       }
-      sparkCtx.strokeStyle = engine.phase === 'crystal'
-        ? '#93c5fd'
-        : engine.surprise > 0.38 ? '#fb7185' : '#38bdf8';
+      sparkCtx.strokeStyle = engine.isMergedStorm ? '#fb7185' : '#38bdf8';
       sparkCtx.lineWidth = 2;
       sparkCtx.stroke();
     }
 
     let lastTime = performance.now();
-    let evasionCooldown = 0;
-    let stateSyncCooldown = 0;
-
     function loop(now) {
       const dtReal = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+
+      if (simStormTimer > 0) {
+        simStormTimer = Math.max(0, simStormTimer - dtReal);
+        if (simStormTimer === 0) {
+          engine.cpuStorm = false;
+          engine.cpuLoad = 0.15;
+        }
+      }
+
+      if (simAudioTimer > 0) {
+        simAudioTimer = Math.max(0, simAudioTimer - dtReal);
+        const beat = Math.pow(Math.max(0, Math.sin(now * 0.008)), 4);
+        const mid = 0.4 + 0.5 * Math.sin(now * 0.004);
+        const high = Math.pow(Math.max(0, Math.cos(now * 0.012)), 6);
+        engine.ingestTelemetry({ audio_low: beat, audio_mid: mid, audio_high: high });
+        audioLabel.textContent = `音浪(模拟): ${Math.round(beat * 100)}%`;
+        if (simAudioTimer === 0) {
+          engine.ingestTelemetry({ audio_low: 0, audio_mid: 0, audio_high: 0 });
+          audioLabel.textContent = '音浪: 0%';
+        }
+      }
 
       engine.stepFrame(dtReal);
       renderer.render();
       updateStatusBadge();
 
       surpriseVal.textContent = engine.surprise.toFixed(2);
-      const fatPct = Math.round(engine.fatigue);
-      fatigueVal.textContent = `${fatPct}%`;
-      fatigueBar.style.width = `${fatPct}%`;
-
-      const closedPct = Math.round((engine.activeClosedCount / engine.N) * 100);
-      closedLabel.innerHTML = `闭合外膜: <strong>${engine.activeClosedCount}/128 (${closedPct}%)</strong>`;
-      lockLabel.textContent = `锁相度: ${Math.round(engine.phaseLockScore * 100)}%`;
+      fatigueBar.style.width = `${Math.round(engine.fatigue)}%`;
 
       if (engine.isSleeping) {
         const rem = Math.max(0, engine.sleepDuration - engine.sleepTimer);
@@ -422,34 +333,9 @@
         drawSparkline();
       }
 
-      // 同步状态给 Python 桌面端（用于探测游走、死晶体锁定）
-      if (isDesktopFloating) {
-        stateSyncCooldown -= dtReal;
-        if (stateSyncCooldown <= 0) {
-          stateSyncCooldown = 0.25;
-          if (window.pywebview && window.pywebview.api && window.pywebview.api.set_engine_state) {
-            window.pywebview.api.set_engine_state(engine.phase, engine.isSleeping);
-          }
-        }
-
-        if (renderer.mode === 'pixel' && !isPointerDown) {
-          evasionCooldown -= dtReal;
-          if (evasionCooldown <= 0) {
-            evasionCooldown = 0.08;
-            const ai = engine.getActiveInferenceVector();
-            if (Math.hypot(ai.evadeX, ai.evadeY) > 0.15) {
-              if (window.pywebview && window.pywebview.api && window.pywebview.api.nudge_window) {
-                window.pywebview.api.nudge_window(ai.evadeX * 4.5, ai.evadeY * 4.5);
-              }
-            }
-          }
-        }
-      }
-
       requestAnimationFrame(loop);
     }
 
-    loadFossils();
     syncViewUI();
     requestAnimationFrame(loop);
   });

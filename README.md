@@ -1,56 +1,50 @@
-# Markov-Symbiont (马尔可夫共生体)
+# Markov-Mochi (马尔可夫生态鱼缸)
 
-An open-source Artificial Life (ALife) macOS desktop symbiont & web simulation inspired by Karl Friston's 2013 paper *"Life as we know it"* (Primordial Soup & Markov Blanket emergence).
+An open-source Artificial Life (ALife) macOS digital fish tank & web ecosystem inspired by Karl Friston's 2013 paper *"Life as we know it"* (Primordial Soup & Markov Blanket emergence).
 
-基于 Karl Friston 2013 年经典论文 *"Life as we know it"*（原始汤、自由能原理与马尔可夫毯涌现）打造的开源人工生命（ALife）macOS 桌面共生体与网页物理模拟项目。
+基于 Karl Friston 2013 年经典论文 *"Life as we know it"*（原始汤、自由能原理与马尔可夫毯涌现）打造的开源人工生命（ALife）macOS 桌面数字生态鱼缸与网页物理模拟项目。
 
 ---
 
 ## Demo
 
-> *[Demo GIF placeholder — record your Pixel Spirit ↔ Research Observatory `Tab` toggle, Crystal Lock, Cursor Capture, and Window Perching here]*
+> *[Demo GIF placeholder — record your 192×120 Pixel Aquascape ↔ Research Observatory `Tab` toggle, Mitosis (1→4), CPU Storm Merge, and Audio-Reactive Waves here]*
 
 ---
 
 ## Key Features / 核心特性
 
-- **Friston (2013) Primordial Soup Engine (`N = 128`)**: Double-buffered Euler-Maruyama coupled 3D Lorenz oscillators with dynamic Markov Blanket identification (`internal k=8`, `sensory`, `active`, `external`) via power iteration on $B = \bar{A} + \bar{A}^T + \bar{A}^T\bar{A}$.
+- **192×120 Pixel Glass Aquascape (`420×260`) / 半透明像素玻璃生态缸**:
+  - Undulating water surface caustics, seabed reef rocks, swaying pixel kelp (hiding spot when startled), and a bottom-right CPU air stone.
+  - **Matriarch & Juveniles**: 1 deep-sapphire Matriarch cruising calmly near the lower tank + up to 3 nimble bright-aqua Juveniles foraging across the entire tank with pulse-glide swimming and directional turning.
+  - **Tap the Glass**: Left-click inside the tank to create water ripples that send nearby mochis hiding behind the kelp.
+- **Hardware Telemetry Food Chain (`psutil` with Noise Filtering) / 硬件暗流食物链**:
+  - **Network Traffic (`≥18 KB/s`) → Cyan Plankton**: Drifts in on horizontal currents; eating enough triggers **Mitosis** (splits up to 4 mochis).
+  - **Disk Write (`≥80 KB/s`) → Warm Yellow Crumbs**: Drops from the surface with entry ripples, calming free energy.
+  - **CPU Load (`≥40%` on, `<25%` for 4s off) → Red Heat Bubbles**: Triggers **Collective Merge** into 1 giant armored mochi to swallow the thermal storm.
+- **2D Water Current Field & 3-Band Audio Reactivity (`pysysaudio` + `numpy` FFT)**:
+  - **LOW (`40–250 Hz`)**: Drives surface waves, gentle water pressure, and deep-sea floor bass rings.
+  - **MID (`250–2000 Hz`)**: Pulses each mochi's bioluminescent `3×3` chest core aura.
+  - **HIGH (`2000–8000 Hz`)**: Spawns rising fluorescent micro-bubbles.
 - **Dual-View Toggle (`Tab` / Right-Click) / 双视图一键透视**:
-  - **128×128 2D SDF Pixel Spirit (像素灵模式)**: Crisp cel-shaded jelly arch spirit with physics-driven squash-and-stretch, pulsing internal core light, blinking cursor-tracking eyes, and transparent frameless macOS floating window.
-  - **Research Observatory Mode (科研观测台模式)**: High-DPI topological view of $A_{ij}$ edges, convex Markov Blanket hull, real-time Free Energy / Surprise sparkline, closed-particle ratio, and interactive parameter sliders.
-- **Boundary Phase Transitions / 边界相变**:
-  - **Elastic Homeostasis (弹性稳态)**: 33% closed outer particles (`42/128`), responsive and self-healing.
-  - **Crystal Lock (死晶体闭锁)**: Repeated chaotic poking spikes closed particles to **75% (`96/128`)**, growing a jagged deep-blue crystalline shell that blocks sensory input until calm.
-  - **Boundary Dissolution (边界溶解)**: Prolonged neglect triggers probing scan ripples and autonomous crawling/wandering.
-- **Rhythm Phase-Locking & Cursor Capture / 节律锁相捕获光标**: Circle your cursor steadily around the spirit (no clicking) to synchronize its internal 8-core oscillators and capture your pointer with a luminous pixel halo.
-- **Shannon Entropy File Digestion & Chladni Neural Fossils / 信息熵投喂与神经化石标本馆**: Drag & drop any file onto the spirit to compute its Shannon entropy (low-entropy ordered files trigger calm resonance; high-entropy chaos causes indigestion). Every REM sleep cycle crystallizes a unique 64×64 Chladni neural fossil into the Observatory gallery.
-- **macOS Hardware & Window Symbiont (`backend/desktop.py`)**:
-  - Multi-monitor safe **Nearest Window Edge Perching** (`Quartz.CGWindowListCopyWindowInfo`, right-click to toggle Auto-Follow; 15s cooldown after manual drag; `R` to recall).
-  - Non-invasive `psutil` CPU/network pulse sensing & `0.1 Hz` Flow-Anchor calming biofeedback on rapid app switching.
+  - Switch between the **Pixel Fish Tank** and the **Research Observatory** (showing independent Markov Blanket convex hulls per organism, $A_{ij}$ edges, Free Energy sparkline, and offline simulation buttons).
+- **Stationary Dual-Screen Support**: Drag the top bar freely across multiple displays or right-click **`🖥️ 移至另一块屏幕`** to jump between monitors.
 
 ---
 
 ## Quick Start / 快速开始
 
 ### 1. Zero-Setup Web Mode (零配置网页版)
-No installation required — simply double-click:
+Simply double-click:
 ```text
 frontend/index.html
 ```
+Use the **`🌊 刷流量浮游`**, **`🍞 保存碎屑`**, **`🔥 CPU 风暴`**, and **`🎵 模拟音浪`** buttons in the Research Observatory to test all behaviors offline.
 
-### 2. macOS Desktop Symbiont Mode (macOS 透明桌面共生体)
+### 2. macOS Desktop Fish Tank Mode (macOS 桌面生态鱼缸)
 ```bash
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 ./venv/bin/python backend/desktop.py
 ```
-Or simply double-click `Markov-Symbiont.command` after installing dependencies.
-
----
-
-## Controls / 交互说明
-- **Left Click**: Poke the Markov Blanket (rapid poking triggers Crystal Lock).
-- **Left Drag (Desktop Mode)**: Move the floating window freely (pauses auto-follow for 15s).
-- **Hover Circling**: Phase-lock internal oscillators to capture your cursor.
-- **Drag & Drop File**: Feed file Shannon entropy to the organism (original file is never modified).
-- **`Tab` / Right-Click**: Toggle Pixel Spirit ⇄ Research Observatory, toggle Auto-Follow Window, Induce REM Sleep, or Recall to Center (`R`).
+Or double-click `Markov-Symbiont.command` after installing dependencies.
