@@ -1,50 +1,125 @@
-# Markov-Mochi (马尔可夫生态鱼缸)
+<div align="center">
 
-An open-source Artificial Life (ALife) macOS digital fish tank & web ecosystem inspired by Karl Friston's 2013 paper *"Life as we know it"* (Primordial Soup & Markov Blanket emergence).
+# 🫧 Markov-Mochi · 马尔可夫生态鱼缸
 
-基于 Karl Friston 2013 年经典论文 *"Life as we know it"*（原始汤、自由能原理与马尔可夫毯涌现）打造的开源人工生命（ALife）macOS 桌面数字生态鱼缸与网页物理模拟项目。
+**Not a scripted chatbot pet — a living Free-Energy digital aquarium powered by your Mac's real-time network, disk, CPU, and system audio.**
 
----
+**不是预设动画的聊天桌宠——而是一座以你电脑的实时网络流量、硬盘写入、CPU 热量与系统音浪为食的“自由能数字生态鱼缸”。**
 
-## Demo
+[![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab.svg)](https://www.python.org/)
+[![macOS 14.2+](https://img.shields.io/badge/macOS-14.2%2B%20CoreAudio%20Tap-000000.svg)](https://developer.apple.com/)
+[![Zero-Setup Web](https://img.shields.io/badge/Web-Zero--Setup%20HTML5-22d3ee.svg)](frontend/index.html)
+[![Theory: Friston 2013](https://img.shields.io/badge/Theory-Friston%202013%20FEP-818cf8.svg)](#theoretical-inspiration--理论灵感)
 
-> *[Demo GIF placeholder — record your 192×120 Pixel Aquascape ↔ Research Observatory `Tab` toggle, Mitosis (1→4), CPU Storm Merge, and Audio-Reactive Waves here]*
-
----
-
-## Key Features / 核心特性
-
-- **192×120 Pixel Glass Aquascape (`420×260`) / 半透明像素玻璃生态缸**:
-  - Undulating water surface caustics, seabed reef rocks, swaying pixel kelp (hiding spot when startled), and a bottom-right CPU air stone.
-  - **Matriarch & Juveniles**: 1 deep-sapphire Matriarch cruising calmly near the lower tank + up to 3 nimble bright-aqua Juveniles foraging across the entire tank with pulse-glide swimming and directional turning.
-  - **Tap the Glass**: Left-click inside the tank to create water ripples that send nearby mochis hiding behind the kelp.
-- **Hardware Telemetry Food Chain (`psutil` with Noise Filtering) / 硬件暗流食物链**:
-  - **Network Traffic (`≥18 KB/s`) → Cyan Plankton**: Drifts in on horizontal currents; eating enough triggers **Mitosis** (splits up to 4 mochis).
-  - **Disk Write (`≥80 KB/s`) → Warm Yellow Crumbs**: Drops from the surface with entry ripples, calming free energy.
-  - **CPU Load (`≥40%` on, `<25%` for 4s off) → Red Heat Bubbles**: Triggers **Collective Merge** into 1 giant armored mochi to swallow the thermal storm.
-- **2D Water Current Field & 3-Band Audio Reactivity (`pysysaudio` + `numpy` FFT)**:
-  - **LOW (`40–250 Hz`)**: Drives surface waves, gentle water pressure, and deep-sea floor bass rings.
-  - **MID (`250–2000 Hz`)**: Pulses each mochi's bioluminescent `3×3` chest core aura.
-  - **HIGH (`2000–8000 Hz`)**: Spawns rising fluorescent micro-bubbles.
-- **Dual-View Toggle (`Tab` / Right-Click) / 双视图一键透视**:
-  - Switch between the **Pixel Fish Tank** and the **Research Observatory** (showing independent Markov Blanket convex hulls per organism, $A_{ij}$ edges, Free Energy sparkline, and offline simulation buttons).
-- **Stationary Dual-Screen Support**: Drag the top bar freely across multiple displays or right-click **`🖥️ 移至另一块屏幕`** to jump between monitors.
+</div>
 
 ---
 
-## Quick Start / 快速开始
+## 🎬 Demo / 效果展示
 
-### 1. Zero-Setup Web Mode (零配置网页版)
-Simply double-click:
+> **Recording Tip / 录屏替换指引**：Use `Cmd + Shift + 5` on macOS to record a 10–15s clip (Pixel Aquascape ↔ `Tab` Research Observatory + Mitosis/Audio waves), convert to `assets/demo.gif`, and uncomment the line below.
+>
+> <!-- ![Markov-Mochi Demo](assets/demo.gif) -->
+
+---
+
+## ✨ Why Markov-Mochi? / 为什么它与众不同？
+
+1. **True Dynamical Emergence, Not Scripted Animations / 真正的物理涌现，而非脚本动画**
+   Underneath the cute pixel surface runs a **128-particle coupled 3D Lorenz oscillator system** inspired by Karl Friston's *"Life as we know it"* (2013). Dynamic **Markov Blankets** (`internal k=8`, `sensory`, `active`, `external`) emerge in real time via power iteration on the dependency matrix $B = \bar{A} + \bar{A}^T + \bar{A}^T\bar{A}$.
+2. **Zero-Privacy Hardware Food Chain / 零隐私风险的硬件食物链**
+   It never reads your files, screen, or keystrokes. Instead, it turns raw physical telemetry (`psutil` byte counters + Core Audio Process Tap) directly into underwater currents, plankton, crumbs, and thermal bubbles.
+3. **One-Key X-Ray Dual View (`Tab`) / 一键 X 光透视双视图**
+   Switch seamlessly between the **192×120 Pixel Glass Aquascape** and the **Research Observatory** to inspect the live $A_{ij}$ topology, multi-organism Markov Blanket hulls, and real-time Free Energy / Surprise sparkline.
+
+---
+
+## 🌊 Ecological Food Chain & 3-Band Audio / 生态食物链与三频段音浪
+
+| Physical Signal / 物理信号 | Tank Phenomenon / 鱼缸现象 | Biological Response / 生物响应 |
+| :--- | :--- | :--- |
+| **Network Traffic** (`net_kb ≥ 18 KB/s`) | Horizontal water current + **Cyan Plankton** (`青色浮游生物`) | Swaying kelp leans with flow; well-fed mochis undergo **Mitosis** (splits 1 → 4) |
+| **Disk Write** (`disk_write_kb ≥ 80 KB/s`) | Water surface ripples + sinking **Warm Yellow Crumbs** (`暖黄碎屑`) | Organisms swim up to forage, calming Free Energy / Surprise |
+| **CPU Load** (`cpu_smooth ≥ 40%`) | Bottom-right air stone thermal plume + **Red Heat Bubbles** (`红色热气泡`) | All mochis **Merge** into 1 giant armored mochi to swallow the thermal storm |
+| **Audio LOW** (`40–250 Hz`) | Surface wave bounce + deep-sea floor **Bass Rings** | Gentle water pressure oscillation across the tank |
+| **Audio MID** (`250–2000 Hz`) | Bioluminescent **`3×3` Chest Core** aura pulsing | Real-time vocal/melody synchronization |
+| **Audio HIGH** (`2000–8000 Hz`) | Rising **Fluorescent Micro-Bubbles** | Delicate high-frequency underwater shimmer |
+
+---
+
+## 🏗️ Architecture / 系统架构
+
+```mermaid
+flowchart LR
+    subgraph MAC["macOS Hardware & Audio (backend/desktop.py)"]
+        PS["psutil Telemetry<br/>Net · Disk · CPU (Noise Filtered)"]
+        AU["AudioReactor (3-Tier Fallback)<br/>pysysaudio Tap → sounddevice → 0.0"]
+        FFT["numpy rfft<br/>LOW / MID / HIGH"]
+        AU --> FFT
+    end
+
+    WS["FastAPI WebSocket /ws (~12.5 Hz)"]
+    PS --> WS
+    FFT --> WS
+
+    subgraph CORE["Frontend Engine (frontend/physics.js)"]
+        FP["128-Particle Friston Soup<br/>1..4 Organisms · Split / Merge"]
+        CF["2D Current Field<br/>Net Flow + CPU Plume + Ripples"]
+    end
+
+    WS --> CORE
+
+    subgraph VIEW["Dual-View Renderer (frontend/renderer.js)"]
+        PX["192×120 Pixel Glass Aquascape<br/>420×260 Dual-Screen Tank"]
+        OBS["Research Observatory (Tab)<br/>Multi-Blanket Hulls · Sparkline · Sim"]
+    end
+
+    CORE --> PX
+    CORE --> OBS
+```
+
+---
+
+## 🚀 Quick Start / 快速开始
+
+### 1. Zero-Setup Web Mode — Cross-Platform (零配置网页版 · 全平台通用)
+Works on **macOS, Windows, and Linux** with zero installation — simply double-click:
 ```text
 frontend/index.html
 ```
-Use the **`🌊 刷流量浮游`**, **`🍞 保存碎屑`**, **`🔥 CPU 风暴`**, and **`🎵 模拟音浪`** buttons in the Research Observatory to test all behaviors offline.
+> **Tip for non-macOS / offline users**: Press **`Tab`** to open the **Research Observatory**, where you can click **`🌊 刷流量浮游`**, **`🍞 保存碎屑`**, **`🔥 CPU 风暴`**, and **`🎵 模拟音浪`** to test the full particle evolution, mitosis/merge, and audio-reactive water physics offline.
 
-### 2. macOS Desktop Fish Tank Mode (macOS 桌面生态鱼缸)
+### 2. macOS Desktop Fish Tank Mode (macOS 桌面透明玻璃鱼缸)
+Requires **macOS 14.2+** (for native Core Audio Process Tap system audio capture without virtual soundcards) and **Python 3.11+**:
 ```bash
+git clone https://github.com/yolosheng4-spec/markov-mochi.git
+cd markov-mochi
 python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 ./venv/bin/python backend/desktop.py
 ```
-Or double-click `Markov-Symbiont.command` after installing dependencies.
+Or simply double-click **`Markov-Symbiont.command`** after installing dependencies.
+
+---
+
+## 🎮 Controls / 交互说明
+
+| Action / 操作 | Effect / 效果 |
+| :--- | :--- |
+| **Left-Click inside Tank** | **Tap the Glass** — creates water ripples and startles nearby mochis to hide behind the kelp for 3s |
+| **Drag Top Edge Bar** | Move the `420×260` glass fish tank freely across primary & secondary displays |
+| **`Tab` / Right-Click** | Toggle **Pixel Fish Tank ⇄ Research Observatory**, switch **Glass / Pure Transparent**, **Move to Next Screen (`🖥️`)**, or **Induce Sleep** |
+| **`R` Key** | Recall the fish tank to the center of the primary display |
+
+---
+
+## 📚 Theoretical Inspiration / 理论灵感
+
+- **Karl Friston (2013)**, *"Life as we know it"*, *Journal of the Royal Society Interface* — Primordial soup of coupled stochastic oscillators spontaneously partitioning into internal, sensory, active, and external states via Markov Blankets.
+
+---
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).
