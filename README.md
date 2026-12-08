@@ -18,9 +18,20 @@
 
 ## 🎬 Demo / 效果展示
 
-> **Recording Tip / 录屏替换指引**：Use `Cmd + Shift + 5` on macOS to record a 10–15s clip (Pixel Aquascape ↔ `Tab` Research Observatory + Mitosis/Audio waves), convert to `assets/demo.gif`, and uncomment the line below.
->
-> <!-- ![Markov-Mochi Demo](assets/demo.gif) -->
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/aquascape.jpg" alt="Pixel Glass Aquascape" />
+      <br />
+      <sub><b>192×120 Pixel Glass Aquascape</b> · Matriarch + 3 Juveniles, Plankton, Crumbs &amp; Bass Rings</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/observatory.jpg" alt="Research Observatory" />
+      <br />
+      <sub><b>Research Observatory (Tab)</b> · Multi-Blanket Convex Hulls &amp; Live System Audio (40%)</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
