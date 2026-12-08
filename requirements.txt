@@ -5,3 +5,6 @@ pywebview>=5.0.0
 python-dotenv>=1.0.1
 pynput>=1.7.7
 google-genai>=1.0.0
+pysysaudio>=0.1.0
+sounddevice>=0.5.0
+numpy>=2.0.0

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>马尔可夫共生体 · Markov-Symbiont</title>
+  <title>马尔可夫生态鱼缸 · Markov-Mochi</title>
   <link rel="stylesheet" href="style.css" />
   <script defer src="physics.js"></script>
   <script defer src="renderer.js"></script>
@@ -11,15 +11,19 @@
 </head>
 <body class="mode-pixel">
   <div id="app">
+    <!-- 顶部隐形鱼缸拖动条（仅桌面玻璃鱼缸模式生效） -->
+    <div class="tank-drag-bar" id="tank-drag-bar" title="按住此处拖动鱼缸位置"></div>
+
+    <!-- 网页版 / 观测台顶部栏 -->
     <header class="topbar">
       <div class="brand">
         <span class="pulse-dot" id="status-dot"></span>
-        <span class="brand-title">马尔可夫共生体</span>
-        <span class="badge" id="state-badge">弹性稳态</span>
+        <span class="brand-title">马尔可夫生态鱼缸</span>
+        <span class="badge" id="state-badge">群落巡游 · 2 只</span>
       </div>
 
       <div class="topbar-actions">
-        <button id="btn-sleep" class="btn btn-ghost" title="触发 12 秒 REM 睡眠与图腾回放">
+        <button id="btn-sleep" class="btn btn-ghost" title="触发 12 秒 REM 休眠">
           💤 诱导睡眠
         </button>
         <button id="btn-toggle-view" class="btn btn-primary" title="切换双视图 (Tab)">
@@ -33,10 +37,10 @@
       <div class="canvas-stage" id="canvas-stage">
         <canvas id="sim-canvas"></canvas>
         <div class="canvas-hint" id="canvas-hint">
-          点击猛戳触发死晶体 · 匀速画圈锁相捕获光标 · 按 <kbd>Tab</kbd> 切换视图
+          轻点缸体敲玻璃 · 按 <kbd>Tab</kbd> 切换科研观测台 · 右键打开菜单
         </div>
         <div class="sleep-banner hidden" id="sleep-banner">
-          <span>🌙 REM 睡眠与负载驻波回放</span>
+          <span>🌙 夜间深海休眠中</span>
           <span id="sleep-countdown">12.0s</span>
         </div>
       </div>
@@ -47,65 +51,57 @@
             <h3>自由能 / 惊奇度</h3>
             <span class="metric-value" id="surprise-val">0.08</span>
           </div>
-          <canvas id="sparkline-canvas" width="260" height="64"></canvas>
+          <canvas id="sparkline-canvas" width="260" height="60"></canvas>
           <div class="legend-grid">
             <span><i class="dot dot-internal"></i>内部核心 (k=8)</span>
             <span><i class="dot dot-sensory"></i>感知层</span>
             <span><i class="dot dot-active"></i>行动层</span>
-            <span><i class="dot dot-external"></i>外部星尘</span>
+            <span><i class="dot dot-external"></i>外部环境</span>
           </div>
         </section>
 
         <section class="hud-card">
           <div class="card-header">
-            <h3>边界相变与代谢</h3>
-            <span class="metric-value" id="fatigue-val">0%</span>
+            <h3>鱼缸生态与硬件暗流</h3>
+            <span class="metric-value" id="colony-val">2 只</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="fatigue-bar" style="width: 0%"></div>
           </div>
           <div class="sub-metrics">
-            <span id="closed-label">闭合外膜: <strong>42/128 (33%)</strong></span>
-            <span id="lock-label">锁相度: 0%</span>
-          </div>
-          <div class="sub-metrics" style="margin-top: 4px;">
-            <span id="hw-label">系统脉搏: 等待连接</span>
+            <span id="net-label">网卡: 0 KB/s</span>
+            <span id="disk-label">硬盘: 0 KB/s</span>
+            <span id="cpu-label">CPU: 15%</span>
+            <span id="audio-label">音浪: 0%</span>
           </div>
         </section>
 
         <section class="hud-card">
           <div class="card-header">
-            <h3>物理参数调控</h3>
+            <h3>生态模拟实验（无后端可用）</h3>
             <button id="btn-reset" class="btn-mini">重置</button>
+          </div>
+          <div class="sim-btn-row">
+            <button id="sim-net" class="btn-sim btn-sim-cyan">🌊 刷流量浮游</button>
+            <button id="sim-disk" class="btn-sim btn-sim-amber">🍞 保存碎屑</button>
+            <button id="sim-cpu" class="btn-sim btn-sim-red">🔥 CPU 风暴</button>
+            <button id="sim-audio" class="btn-sim btn-sim-cyan">🎵 模拟音浪</button>
           </div>
           <label class="slider-row">
             <span>热噪声强度 (σ) <strong id="noise-val">1.00</strong></span>
             <input type="range" id="slider-noise" min="0.1" max="2.5" step="0.05" value="1.0" />
           </label>
-          <label class="slider-row">
-            <span>外力扰动强度 <strong id="perturb-val">1.00</strong></span>
-            <input type="range" id="slider-perturb" min="0.2" max="2.5" step="0.1" value="1.0" />
-          </label>
-        </section>
-
-        <section class="hud-card fossil-card">
-          <div class="card-header">
-            <h3>神经化石标本馆</h3>
-            <span class="metric-value" id="fossil-count">0 枚</span>
-          </div>
-          <div class="fossil-grid" id="fossil-grid">
-            <p class="fossil-empty">完成一次 REM 睡眠即可凝结当日克拉尼晶体</p>
-          </div>
         </section>
       </aside>
     </main>
 
-    <!-- 轻量右键菜单 -->
+    <!-- 右键菜单 -->
     <div class="ctx-menu hidden" id="ctx-menu">
       <button class="ctx-item" id="ctx-toggle-view">🔬 切换科研观测台 (Tab)</button>
-      <button class="ctx-item" id="ctx-auto-follow">🪟 自动跟随窗口 <span id="ctx-follow-mark"></span></button>
-      <button class="ctx-item" id="ctx-recall">📍 召回屏幕中央 (R)</button>
-      <button class="ctx-item" id="ctx-induce-sleep">💤 诱导睡眠 (凝结化石)</button>
+      <button class="ctx-item" id="ctx-toggle-glass">🪟 玻璃鱼缸背景 <span id="ctx-glass-mark">✓</span></button>
+      <button class="ctx-item" id="ctx-next-screen">🖥️ 移至另一块屏幕</button>
+      <button class="ctx-item" id="ctx-recall">📍 召回主屏中央 (R)</button>
+      <button class="ctx-item" id="ctx-induce-sleep">💤 诱导睡眠</button>
     </div>
   </div>
 </body>
