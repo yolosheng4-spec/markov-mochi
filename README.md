@@ -6,7 +6,7 @@
 
 **不是预设动画的聊天桌宠——而是一座以你电脑的实时网络流量、硬盘写入、CPU 热量与系统音浪为食的“自由能数字生态鱼缸”。**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
+[![License: GPLv3](https://img.shields.io/badge/License-GPLv3-38bdf8.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab.svg)](https://www.python.org/)
 [![macOS 14.2+](https://img.shields.io/badge/macOS-14.2%2B%20CoreAudio%20Tap-000000.svg)](https://developer.apple.com/)
 [![Zero-Setup Web](https://img.shields.io/badge/Web-Zero--Setup%20HTML5-22d3ee.svg)](frontend/index.html)
@@ -131,6 +131,7 @@ Or simply double-click **`Markov-Symbiont.command`** after installing dependenci
 
 ---
 
-## 📄 License
+## 📄 License & Usage Notice / 开源协议与使用声明
 
-Distributed under the [MIT License](LICENSE).
+- **Code License**: Distributed under the [GNU GPLv3](LICENSE) (requiring any derivative works to remain open-source under the same license).
+- **Non-Commercial Notice / 版权与禁止商用声明**：本项目仅限个人学习与科研交流，未经作者 `yolosheng4-spec` 书面授权，严禁任何个人或机构将本项目（含打包衍生品）用于商业售卖或上架商业平台。
